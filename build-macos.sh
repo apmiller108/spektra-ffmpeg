@@ -14,22 +14,18 @@ case $ARCH in
 esac
 
 TARGET_FLAGS="-arch $ARCH -mmacosx-version-min=13.0"
+# configure always links CoreFoundation, CoreMedia and CoreVideo into libavutil
+# when their headers exist (no flag turns that off). Nothing audio-only calls
+# them, so let the linker drop unused dylibs; check-linkage.sh fails if any stay.
+LINK_FLAGS="$TARGET_FLAGS -Wl,-dead_strip_dylibs"
 FFMPEG_CONFIGURE_FLAGS+=(
     --cc=/usr/bin/clang
     --enable-cross-compile
     --target-os=darwin
     --arch="$ARCH"
     --extra-cflags="$TARGET_FLAGS"
-    --extra-ldflags="$TARGET_FLAGS"
+    --extra-ldflags="$LINK_FLAGS"
     --enable-runtime-cpudetect
-    # --disable-autodetect still leaves VideoToolbox linked (CoreFoundation,
-    # CoreVideo, CoreMedia); an audio-only build needs none of Apple's media frameworks.
-    --disable-videotoolbox
-    --disable-audiotoolbox
-    --disable-avfoundation
-    --disable-coreimage
-    --disable-appkit
-    --disable-securetransport
 )
 OUTPUT_DIR=artifacts/darwin-$NODE_ARCH
 EXE=
