@@ -24,6 +24,6 @@
   "parsers": ["mpegaudio", "aac", "aac_latm", "flac", "ac3", "vorbis", "opus"],
   "encoders": ["pcm_s16le", "pcm_f32le"],
   "muxers": ["pcm_s16le", "pcm_f32le"],
-  "filters": ["aresample", "aformat", "anull", "atrim", "abuffer", "abuffersink"],
+  "filters": ["aresample", "aformat", "anull", "atrim"],
   "protocols": ["file", "pipe"]
 }

@@ -23,13 +23,19 @@ check "no GPL, version3 or nonfree" '! grep -qE -- "--enable-(gpl|version3|nonfr
 protocols=$("$FF" -hide_banner -protocols | tr -d '\r' | grep -vE '^(Supported file protocols:|Input:|Output:)$' | sed 's/^ *//' | sort -u | tr '\n' ' ')
 check "protocols are file and pipe only ($protocols)" '[ "$protocols" = "file pipe " ]'
 
+ERR=$(mktemp)
+trap 'rm -f "$ERR" "$ERR.status"' EXIT
 decode() { # <args before -i> -- <file> <args after -i>: fails on an error or no output
     local pre=()
     while [ "$1" != -- ]; do pre+=("$1"); shift; done; shift
     local file=$1; shift
-    local bytes
-    bytes=$("$FF" -hide_banner -nostdin -loglevel error -codec_whitelist "$DECODERS" "${pre[@]}" -i "$file" "$@" pipe:1 | wc -c | tr -d ' ')
-    [ "$bytes" -gt 0 ]
+    local bytes status
+    bytes=$( { "$FF" -hide_banner -nostdin -loglevel error -codec_whitelist "$DECODERS" "${pre[@]}" -i "$file" "$@" pipe:1 2>"$ERR"; echo $? > "$ERR.status"; } | wc -c | tr -d ' ')
+    status=$(cat "$ERR.status")
+    if [ "$status" -ne 0 ] || [ "$bytes" -eq 0 ]; then
+        echo "      exit $status, $bytes bytes; stderr: $(head -c 400 "$ERR" | tr '\n' ' ')"
+        return 1
+    fi
 }
 
 for f in fixtures/*; do
