@@ -60,34 +60,27 @@ jobs:
       - run: scripts/smoke.sh artifacts/win32-x64/ffmpeg.exe
 
   macos:
-    runs-on: macos-15
+    # Each arch builds and smoke-tests on its own hardware. Apple silicon
+    # runners are often short; keeping x86_64 on Intel means only one job waits.
+    runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { arch: arm64, platform: darwin-arm64 }
-          - { arch: x86_64, platform: darwin-x64 }
+          - { arch: arm64, platform: darwin-arm64, runner: macos-15 }
+          - { arch: x86_64, platform: darwin-x64, runner: macos-15-intel }
     steps:
       - uses: actions/checkout@v4
       - run: brew install nasm
       - run: ARCH=${{ matrix.arch }} JOBS=$(sysctl -n hw.ncpu) ./build-macos.sh
       - run: scripts/check-linkage.sh ${{ matrix.platform }} artifacts/${{ matrix.platform }}/ffmpeg
-      - if: matrix.arch == 'arm64'
-        run: scripts/smoke.sh artifacts/darwin-arm64/ffmpeg
+      - run: scripts/smoke.sh artifacts/${{ matrix.platform }}/ffmpeg
       - uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.platform }}', path: 'artifacts/${{ matrix.platform }}/', if-no-files-found: error }
 
-  macos-x64-smoke:
-    needs: macos
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: darwin-x64, path: artifacts/darwin-x64 }
-      - run: chmod +x artifacts/darwin-x64/ffmpeg && scripts/smoke.sh artifacts/darwin-x64/ffmpeg
-
   release:
     if: startsWith(github.ref, 'refs/tags/n')
-    needs: [linux, windows-smoke, macos, macos-x64-smoke]
+    needs: [linux, windows-smoke, macos]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
