@@ -22,6 +22,14 @@ FFMPEG_CONFIGURE_FLAGS+=(
     --extra-cflags="$TARGET_FLAGS"
     --extra-ldflags="$TARGET_FLAGS"
     --enable-runtime-cpudetect
+    # --disable-autodetect still leaves VideoToolbox linked (CoreFoundation,
+    # CoreVideo, CoreMedia); an audio-only build needs none of Apple's media frameworks.
+    --disable-videotoolbox
+    --disable-audiotoolbox
+    --disable-avfoundation
+    --disable-coreimage
+    --disable-appkit
+    --disable-securetransport
 )
 OUTPUT_DIR=artifacts/darwin-$NODE_ARCH
 EXE=
