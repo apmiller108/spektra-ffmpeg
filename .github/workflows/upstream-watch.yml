@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       pin:
-        description: Compare against this version instead of the pin (to test the watcher, e.g. one release back)
+        description: Pretend the pin is this older version (to test the watcher). The release line still comes from common.sh.
         required: false
 
 permissions:
@@ -27,7 +27,10 @@ jobs:
         run: |
           source common.sh >/dev/null
           pin=${PIN_OVERRIDE:-$FFMPEG_VERSION}
-          line=$(cut -d. -f1-2 <<<"$pin")
+          if [ "$(printf '%s\n%s\n' "$pin" "$FFMPEG_VERSION" | sort -V | tail -1)" != "$FFMPEG_VERSION" ]; then
+            echo "pin input $pin is newer than the real pin $FFMPEG_VERSION" >&2; exit 1
+          fi
+          line=$(cut -d. -f1-2 <<<"$FFMPEG_VERSION")
           latest=$(git ls-remote --tags --refs https://git.ffmpeg.org/ffmpeg.git "n$line" "n$line.*" \
             | sed 's#.*refs/tags/n##' | grep -E "^${line//./\\.}(\.[0-9]+)*$" | sort -V | tail -1)
           echo "pin: $pin  latest on $line: ${latest:-none}"
