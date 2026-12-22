@@ -1,0 +1,47 @@
+name: Upstream watch
+
+# Weekly: opens an issue when FFmpeg has a newer tag on the pinned release
+# line (n9.1.* for a 9.1 pin) than the one in common.sh.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      pin:
+        description: Pretend the pin is this older version (to test the watcher). The release line still comes from common.sh.
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare upstream tags with the pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIN_OVERRIDE: ${{ inputs.pin }}
+        run: |
+          source common.sh >/dev/null
+          pin=${PIN_OVERRIDE:-$FFMPEG_VERSION}
+          if [ "$(printf '%s\n%s\n' "$pin" "$FFMPEG_VERSION" | sort -V | tail -1)" != "$FFMPEG_VERSION" ]; then
+            echo "pin input $pin is newer than the real pin $FFMPEG_VERSION" >&2; exit 1
+          fi
+          line=$(cut -d. -f1-2 <<<"$FFMPEG_VERSION")
+          latest=$(git ls-remote --tags --refs https://git.ffmpeg.org/ffmpeg.git "n$line" "n$line.*" \
+            | sed 's#.*refs/tags/n##' | grep -E "^${line//./\\.}(\.[0-9]+)*$" | sort -V | tail -1)
+          echo "pin: $pin  latest on $line: ${latest:-none}"
+          [ -n "$latest" ] || exit 0
+          [ "$(printf '%s\n%s\n' "$pin" "$latest" | sort -V | tail -1)" != "$pin" ] || exit 0
+          title="FFmpeg $latest is out (pinned: $pin)"
+          if gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number' | grep -q .; then
+            echo "Issue already open"; exit 0
+          fi
+          gh issue create --title "$title" --body "Upstream tagged n$latest on the $line line; this repo pins $pin.
+
+          1. Read the release notes and FFmpeg's security page for fixes in enabled components (components.json).
+          2. Bump FFMPEG_VERSION and FFMPEG_SHA256 in common.sh (check the tarball's signature against the release key).
+          3. Merge, tag n$latest-spektra.1, then bump build/ffmpeg/manifest.json in Spektra and ship a patch release."

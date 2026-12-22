@@ -1,0 +1,29 @@
+{
+  "$comment": "The only FFmpeg components Spektra's build enables. Spektra pins a copy of this file in build/ffmpeg/manifest.json, and its runtime -codec_whitelist reads the decoder list from there. Decoders follow apmiller108/spektra#245.",
+  "decoders": [
+    "pcm_s8", "pcm_u8",
+    "pcm_s16le", "pcm_s16be", "pcm_u16le", "pcm_u16be",
+    "pcm_s24le", "pcm_s24be", "pcm_u24le", "pcm_u24be",
+    "pcm_s32le", "pcm_s32be", "pcm_u32le", "pcm_u32be",
+    "pcm_s64le", "pcm_s64be",
+    "pcm_f16le", "pcm_f24le", "pcm_f32le", "pcm_f32be", "pcm_f64le", "pcm_f64be",
+    "pcm_alaw", "pcm_mulaw",
+    "adpcm_ms", "adpcm_ima_wav", "adpcm_ima_qt",
+    "mp1", "mp1float", "mp2", "mp2float", "mp3", "mp3float",
+    "aac", "aac_fixed", "aac_latm",
+    "alac", "flac", "wavpack", "tta", "tak",
+    "vorbis", "opus",
+    "wmav1", "wmav2", "wmapro", "wmalossless",
+    "ac3", "ac3_fixed", "eac3",
+    "mpc7", "mpc8"
+  ],
+  "demuxers": [
+    "wav", "w64", "aiff", "caf", "mov", "mp3", "aac", "flac", "ogg", "matroska",
+    "asf", "ac3", "eac3", "mpc", "mpc8", "wv", "tta", "tak", "mpegps"
+  ],
+  "parsers": ["mpegaudio", "aac", "aac_latm", "flac", "ac3", "vorbis", "opus"],
+  "encoders": ["pcm_s16le", "pcm_f32le"],
+  "muxers": ["pcm_s16le", "pcm_f32le"],
+  "filters": ["aresample", "aformat", "anull", "atrim"],
+  "protocols": ["file", "pipe"]
+}

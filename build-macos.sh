@@ -1,73 +1,33 @@
 #!/usr/bin/env bash
-
-set -eux
-
-cd $(dirname $0)
-BASE_DIR=$(pwd)
-
+# macOS build for ARCH=arm64 (on macos-15) or ARCH=x86_64 (on macos-15-intel). Both target
+# macOS 13.0, Spektra's minimumSystemVersion.
+set -euo pipefail
+cd "$(dirname "$0")"
 source common.sh
+fetch_source
 
-if [ ! -e $FFMPEG_TARBALL ]
-then
-	curl -s -L -O $FFMPEG_TARBALL_URL
-fi
-
-: ${TARGET?}
-
-case $TARGET in
-    x86_64-*)
-        ARCH="x86_64"
-        LAME_HOST_ARCH="x86_64"
-        ;;
-    arm64-*)
-        ARCH="arm64"
-        # LAME 3.100's config.sub predates Apple silicon and knows aarch64,
-        # not arm64, so use that for the --host triple.
-        LAME_HOST_ARCH="aarch64"
-        ;;
-    *)
-        echo "Unknown target: $TARGET"
-        exit 1
-        ;;
+: "${ARCH?set ARCH to arm64 or x86_64}"
+case $ARCH in
+    arm64) NODE_ARCH=arm64 ;;
+    x86_64) NODE_ARCH=x64 ;;
+    *) echo "Unknown ARCH: $ARCH" >&2; exit 1 ;;
 esac
 
-OUTPUT_DIR=artifacts/ffmpeg-$FFMPEG_VERSION-$FFMPEG_VARIANT_LABEL-$TARGET
-
-BUILD_DIR=$BASE_DIR/$(mktemp -d build.XXXXXXXX)
-DEPS_DIR=$BASE_DIR/$(mktemp -d deps.XXXXXXXX)
-trap 'rm -rf $BUILD_DIR $DEPS_DIR' EXIT
-
-if [ "$FFMPEG_VARIANT" = encode ]
-then
-    LAME_PREFIX=$DEPS_DIR ./build-lame.sh \
-        --host=$LAME_HOST_ARCH-apple-darwin \
-        "CC=/usr/bin/clang -target $TARGET" \
-        "CFLAGS=-fPIC -target $TARGET"
-    FFMPEG_CONFIGURE_FLAGS+=(
-        --extra-cflags=-I$DEPS_DIR/include
-        --extra-ldflags=-L$DEPS_DIR/lib
-    )
-fi
-
-cd $BUILD_DIR
-tar --strip-components=1 -xf $BASE_DIR/$FFMPEG_TARBALL
-
+TARGET_FLAGS="-arch $ARCH -mmacosx-version-min=13.0"
+# configure always links CoreFoundation, CoreMedia and CoreVideo into libavutil
+# when their headers exist (no flag turns that off). Nothing audio-only calls
+# them, so let the linker drop unused dylibs; check-linkage.sh fails if any stay.
+LINK_FLAGS="$TARGET_FLAGS -Wl,-dead_strip_dylibs"
 FFMPEG_CONFIGURE_FLAGS+=(
     --cc=/usr/bin/clang
-    --prefix=$BASE_DIR/$OUTPUT_DIR
     --enable-cross-compile
     --target-os=darwin
-    --arch=$ARCH
-    --extra-ldflags="-target $TARGET"
-    --extra-cflags="-target $TARGET"
+    --arch="$ARCH"
+    --extra-cflags="$TARGET_FLAGS"
+    --extra-ldflags="$LINK_FLAGS"
     --enable-runtime-cpudetect
 )
-
-./configure "${FFMPEG_CONFIGURE_FLAGS[@]}" || (cat ffbuild/config.log && exit 1)
-
-perl -pi -e 's{HAVE_MACH_MACH_TIME_H 1}{HAVE_MACH_MACH_TIME_H 0}' config.h
-
-make V=1
-make install
-
-chown -R $(stat -f '%u:%g' $BASE_DIR) $BASE_DIR/$OUTPUT_DIR
+OUTPUT_DIR=artifacts/darwin-$NODE_ARCH
+EXE=
+CC_VERSION_CMD="/usr/bin/clang --version"
+build_ffmpeg

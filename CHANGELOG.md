@@ -1,26 +1,20 @@
 # Changelog
-All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## Unreleased
+### Changed
+- Forked from acoustid/ffmpeg-build as Spektra's FFmpeg build.
+- FFmpeg 9.1, pinned by version and source SHA-256 (`.tar.xz`, signature checked).
+- Configured with `--disable-everything` plus the components in `components.json`,
+  which the configure line is generated from.
+- Platforms: linux-x64, win32-x64, darwin-arm64 and darwin-x64 (macOS 13.0+).
+- Releases publish plain binaries, the upstream source, `components.json`,
+  `BUILD_INFO` and `SHA256SUMS`, on `n<version>-spektra.<build>` tags.
+
 ### Added
-- `encode` build variant with native audio encoders/muxers and MP3 encoding via
-  a statically linked libmp3lame. Selected with `FFMPEG_VARIANT=encode`.
-- `arm64-linux-gnu` builds.
-
-### Changed
-- Upgraded FFmpeg to 8.1.2.
-
-## [4.2.2-5] - 2020-02-19
-### Changed
-- Linux and Windows builds now use the manylinux2010 Docker image defined by the Python community.
+- Smoke test over synthetic fixtures on every platform's own OS, and a linkage check.
+- Weekly upstream-tag watcher.
 
 ### Removed
-- Removed i686 and armhf builds.
+- The `encode` variant and LAME, `ffprobe`, and the i686, arm64 Linux and armhf targets.
 
-## [4.2.2-4] - 2020-02-12
-### Changed
-- Enable PIC in static builds
-
-[Unreleased]: https://github.com/acoustid/ffmpeg-build/compare/v4.2.2-5...HEAD
-[4.2.2-5]: https://github.com/acoustid/ffmpeg-build/compare/v4.2.2-4...v4.2.2-5
-[4.2.2-4]: https://github.com/acoustid/ffmpeg-build/compare/v4.2.2-3...v4.2.2-4
+Earlier history: [acoustid/ffmpeg-build](https://github.com/acoustid/ffmpeg-build/blob/main/CHANGELOG.md).

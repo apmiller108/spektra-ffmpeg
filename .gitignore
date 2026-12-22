@@ -1,6 +1,4 @@
-/ffmpeg-*.tar.gz
-/lame-*.tar.gz
+/ffmpeg-*.tar.*
 /artifacts/
 /build.*/
-/deps.*/
-/lame.*/
+/smoke-out/
