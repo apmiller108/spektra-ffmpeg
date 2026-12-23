@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# macOS build for ARCH=arm64 (on macos-15) or ARCH=x86_64 (on macos-15-intel). Both target
+# macOS build for ARCH=arm64 (on macos-26) or ARCH=x86_64 (on macos-15-intel). Both target
 # macOS 13.0, Spektra's minimumSystemVersion.
 set -euo pipefail
 cd "$(dirname "$0")"
