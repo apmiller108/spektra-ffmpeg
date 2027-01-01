@@ -112,4 +112,4 @@ jobs:
         run: |
           source common.sh >/dev/null
           gh release create "$GITHUB_REF_NAME" release/* --title "$GITHUB_REF_NAME" --notes \
-            "FFmpeg $FFMPEG_VERSION, audio decode only, LGPL-2.1-or-later. Source: $FFMPEG_TARBALL (attached, SHA-256 $FFMPEG_SHA256). Build scripts: this repo at $GITHUB_SHA. Configure lines and toolchains are in BUILD_INFO; checksums in SHA256SUMS."
+            "FFmpeg $FFMPEG_VERSION, audio only, LGPL-2.1-or-later. Source: $FFMPEG_TARBALL (attached, SHA-256 $FFMPEG_SHA256). Build scripts: this repo at $GITHUB_SHA. Configure lines and toolchains are in BUILD_INFO; checksums in SHA256SUMS."

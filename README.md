@@ -11,11 +11,13 @@ What the binary is
 
 - **FFmpeg 9.1** (`common.sh` pins the version and the source tarball's SHA-256),
   unmodified upstream source.
-- **Audio decoding only.** Configured with `--disable-everything`; only the
-  components in [`components.json`](components.json) are enabled: the audio
-  decoders, demuxers and parsers Spektra needs, the `pcm_s16le`/`pcm_f32le`
-  encoders and muxers, a few audio filters, and the `file` and `pipe` protocols.
-  No network, no video, no external libraries.
+- **Audio only.** It decodes audio, and encodes AAC for playing on a phone.
+  Configured with `--disable-everything`; only the components in
+  [`components.json`](components.json) are enabled: the audio decoders, demuxers
+  and parsers Spektra needs, the `pcm_s16le`/`pcm_f32le` encoders and muxers,
+  FFmpeg's own `aac` encoder and the `mp4` muxer, a few audio filters,
+  and the `file` and `pipe` protocols. No network, no video, no external
+  libraries.
 - **LGPL-2.1-or-later.** Never configured with `--enable-gpl`,
   `--enable-version3` or `--enable-nonfree`; `scripts/configure-flags.py`
   refuses to produce such a line.
@@ -55,8 +57,9 @@ scripts/smoke.sh artifacts/linux-x64/ffmpeg
 ```
 
 `scripts/smoke.sh` decodes every file in `fixtures/` (synthetic 1 s tones; see
-`scripts/make-fixtures.sh`) with the argument shapes Spektra uses, and expects
-the MACE6 fixture to be refused. CI runs it on each platform's own OS.
+`scripts/make-fixtures.sh`) with the argument shapes Spektra uses, converts
+each one to AAC in MP4, and expects the MACE6 fixture to be refused.
+CI runs it on each platform's own OS.
 
 Updating FFmpeg
 ---------------
