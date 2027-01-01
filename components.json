@@ -22,8 +22,8 @@
     "asf", "ac3", "eac3", "mpc", "mpc8", "wv", "tta", "tak", "mpegps"
   ],
   "parsers": ["mpegaudio", "aac", "aac_latm", "flac", "ac3", "vorbis", "opus"],
-  "encoders": ["pcm_s16le", "pcm_f32le"],
-  "muxers": ["pcm_s16le", "pcm_f32le"],
+  "encoders": ["pcm_s16le", "pcm_f32le", "aac"],
+  "muxers": ["pcm_s16le", "pcm_f32le", "mp4"],
   "filters": ["aresample", "aformat", "anull", "atrim"],
   "protocols": ["file", "pipe"]
 }

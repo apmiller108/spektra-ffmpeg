@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## n9.1-spektra.2
+### Added
+- FFmpeg's own `aac` encoder and the `mp4` muxer, so Spektra can convert lossless
+  tracks for playing on a phone. The smoke test converts every fixture.
+
+## n9.1-spektra.1
 ### Changed
 - Forked from acoustid/ffmpeg-build as Spektra's FFmpeg build.
 - FFmpeg 9.1, pinned by version and source SHA-256 (`.tar.xz`, signature checked).
